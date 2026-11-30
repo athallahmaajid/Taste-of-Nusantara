@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/katalog.css">
+    <link rel="stylesheet" href="css/modal.css">
     <script src="js/katalog.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=Newsreader:ital,wght@1,400&display=swap" rel="stylesheet">
@@ -384,6 +385,46 @@
             </div>
         </div>
     </main>
+    <div id="modal-detail-menu" class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-nama" hidden>
+    <div class="detail-box">
+        <div class="detail-wrap">
+        <div class="detail-foto">
+            <img id="detail-foto" src="" alt="">
+        </div>
+        <div class="detail-info">
+            <div class="detail-head">
+            <div>
+                <p id="detail-kategori"></p>
+                <h2 id="detail-nama"></h2>
+            </div>
+            <button type="button" class="detail-close" data-close aria-label="Tutup detail menu">&times;</button>
+            </div>
+
+            <p id="detail-deskripsi"></p>
+
+            <p class="detail-harga"><span id="detail-harga"></span> <small>/ porsi</small></p>
+
+            <div class="detail-qty-row">
+            <label for="detail-qty">Jumlah</label>
+            <div class="detail-qty">
+                <button type="button" id="detail-minus" aria-label="Kurangi jumlah">&minus;</button>
+                <input type="number" id="detail-qty" value="1" min="1" max="10" inputmode="numeric" aria-label="Jumlah porsi">
+                <button type="button" id="detail-plus" aria-label="Tambah jumlah">+</button>
+            </div>
+            <p id="detail-subtotal"></p>
+            </div>
+
+            <div class="detail-actions">
+            <button type="button" class="detail-btn-batal" data-close>Tutup</button>
+            <button type="button" class="detail-btn-pesan" id="detail-tambah">Tambah ke Keranjang</button>
+            </div>
+
+            <p class="detail-note">Ditambahkan ke Pesanan Anda, bisa dicek di halaman Pesanan.</p>
+        </div>
+        </div>
+    </div>
+    </div>
     <script src="js/pesanan.js"></script>
+    <script src="js/modal.js"></script>
 </body>
 </html>
