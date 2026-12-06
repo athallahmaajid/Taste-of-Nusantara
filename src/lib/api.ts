@@ -14,8 +14,8 @@ export const API_BASE = (
   import.meta.env.API_BASE || DEFAULT_API_BASE
 ).replace(/\/+$/, '')
 
-const CLIENT_ID = import.meta.env.API_CLIENT_ID ?? ''
-const CLIENT_SECRET = import.meta.env.API_CLIENT_SECRET ?? ''
+const CLIENT_ID = import.meta.env.VITE_API_CLIENT_ID ?? ''
+const CLIENT_SECRET = import.meta.env.VITE_API_CLIENT_SECRET ?? ''
 
 export interface ApiMenu {
   id: string
