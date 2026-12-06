@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { CartProvider } from './context/CartContext'
+import { MenuProvider } from './context/MenuContext'
 import { ToastProvider } from './context/ToastContext'
 import './index.css'
 
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <ToastProvider>
           <CartProvider>
-            <App />
+            <MenuProvider>
+              <App />
+            </MenuProvider>
           </CartProvider>
         </ToastProvider>
       </BrowserRouter>

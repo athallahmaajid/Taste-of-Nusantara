@@ -18,9 +18,10 @@ import {
   TrashIcon,
 } from '../components/Icons'
 import { useToast } from '../context/ToastContext'
+import { useMenus } from '../context/MenuContext'
 import { MENU_CATEGORIES } from '../data/menuSeed'
+import { API_BASE, getErrorMessage } from '../lib/api'
 import { formatRupiah, resolveImage } from '../lib/format'
-import { cloneSeed, loadMenus, nextMenuId, saveMenus } from '../lib/menuStore'
 import type { CategoryFilter, Menu, SortMode } from '../types'
 
 const PAGE_SIZE = 8
@@ -106,24 +107,24 @@ function MenuThumb({ foto }: { foto: string }) {
 }
 
 export function AdminPage() {
-  const [menus, setMenus] = useState<Menu[]>(loadMenus)
+  const {
+    menus,
+    status,
+    error,
+    refresh,
+    createMenu,
+    updateMenu,
+    deleteMenu,
+  } = useMenus()
   const [query, setQuery] = useState('')
   const [kategori, setKategori] = useState<CategoryFilter>('semua')
   const [sort, setSort] = useState<SortMode>('nama')
   const [page, setPage] = useState(1)
   const [editor, setEditor] = useState<{ menu: Menu | null } | null>(null)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const { showToast } = useToast()
-
-  useEffect(() => {
-    const ok = saveMenus(menus)
-    if (!ok) {
-      showToast(
-        'Perubahan tidak dapat disimpan (localStorage diblokir peramban).',
-        { tone: 'err' },
-      )
-    }
-  }, [menus, showToast])
 
   const visible = useMemo(
     () => computeVisible(menus, query, kategori, sort),
@@ -160,32 +161,37 @@ export function AdminPage() {
     setPage(1)
   }
 
-  function handleSave(draft: MenuDraft, id: string | null) {
-    if (id) {
-      setMenus((prev) =>
-        prev.map((menu) => (menu.id === id ? { ...menu, ...draft } : menu)),
-      )
+  async function handleSave(draft: MenuDraft, id: string | null) {
+    setSaving(true)
+    try {
+      if (id) {
+        const updated = await updateMenu(id, draft)
+        setEditor(null)
+        showToast(`Menu "${updated.nama}" berhasil diubah.`)
+        return
+      }
+
+      const created = await createMenu(draft)
       setEditor(null)
-      showToast(`Menu "${draft.nama}" berhasil diubah.`)
-      return
+
+      const list = computeVisible([created, ...menus], query, kategori, sort)
+      const index = list.findIndex((menu) => menu.id === created.id)
+      const terlihat = index > -1
+      if (terlihat) setPage(Math.floor(index / PAGE_SIZE) + 1)
+
+      showToast(
+        terlihat
+          ? `Menu "${created.nama}" berhasil ditambahkan.`
+          : `Menu "${created.nama}" berhasil ditambahkan, tetapi tersembunyi oleh filter yang sedang aktif.`,
+        { tone: terlihat ? 'ok' : 'warn' },
+      )
+    } catch (caught) {
+      showToast(`Gagal menyimpan menu: ${getErrorMessage(caught)}`, {
+        tone: 'err',
+      })
+    } finally {
+      setSaving(false)
     }
-
-    const newMenu: Menu = { id: nextMenuId(menus), ...draft }
-    const nextMenus = [...menus, newMenu]
-    setMenus(nextMenus)
-    setEditor(null)
-
-    const list = computeVisible(nextMenus, query, kategori, sort)
-    const index = list.findIndex((menu) => menu.id === newMenu.id)
-    const terlihat = index > -1
-    if (terlihat) setPage(Math.floor(index / PAGE_SIZE) + 1)
-
-    showToast(
-      terlihat
-        ? `Menu "${draft.nama}" ditambahkan sebagai ${newMenu.id}.`
-        : `Menu "${draft.nama}" ditambahkan sebagai ${newMenu.id}, tetapi tersembunyi oleh filter yang sedang aktif.`,
-      { tone: terlihat ? 'ok' : 'warn' },
-    )
   }
 
   function askDelete(menu: Menu) {
@@ -193,34 +199,38 @@ export function AdminPage() {
       title: 'Hapus menu?',
       description: (
         <>
-          Menu <strong>{menu.nama}</strong> ({menu.id}) akan dihapus dari daftar
-          di peramban ini. Tindakan ini tidak dapat dibatalkan.
+          Menu <strong>{menu.nama}</strong> akan dihapus dari server. Tindakan
+          ini tidak dapat dibatalkan.
         </>
       ),
       confirmLabel: 'Ya, hapus',
       danger: true,
       onConfirm: () => {
-        setMenus((prev) => prev.filter((item) => item.id !== menu.id))
-        showToast(`Menu "${menu.nama}" dihapus.`)
+        setDeletingId(menu.id)
+        void deleteMenu(menu.id)
+          .then(() => showToast(`Menu "${menu.nama}" dihapus.`))
+          .catch((caught) =>
+            showToast(`Gagal menghapus menu: ${getErrorMessage(caught)}`, {
+              tone: 'err',
+            }),
+          )
+          .finally(() => setDeletingId(null))
       },
     })
   }
 
-  function askReset() {
-    setConfirm({
-      title: 'Reset data awal?',
-      description:
-        'Seluruh perubahan Anda akan diganti dengan 15 menu bawaan. Tindakan ini menghapus data di peramban ini.',
-      confirmLabel: 'Ya, reset',
-      danger: true,
-      onConfirm: () => {
-        setMenus(cloneSeed())
-        resetFilters()
-        setSort('nama')
-        showToast('Data dikembalikan ke 15 menu awal.')
-      },
-    })
+  async function handleRefresh() {
+    try {
+      await refresh()
+      showToast('Data menu dimuat ulang dari server.')
+    } catch (caught) {
+      showToast(`Gagal memuat menu: ${getErrorMessage(caught)}`, {
+        tone: 'err',
+      })
+    }
   }
+
+  const isLoading = status === 'loading'
 
   return (
     <div className="flex min-h-dvh flex-col bg-cream font-body text-brown">
@@ -250,8 +260,8 @@ export function AdminPage() {
               Kelola Menu
             </h1>
             <p className="mt-2 max-w-[56ch] text-[15px] leading-relaxed text-muted">
-              Tambah, ubah, dan hapus menu. Semua perubahan tersimpan di peramban
-              ini tanpa server.
+              Tambah, ubah, dan hapus menu. Semua perubahan langsung disimpan di
+              server.
             </p>
           </div>
 
@@ -259,11 +269,12 @@ export function AdminPage() {
             <button
               type="button"
               id="btn-reset"
-              onClick={askReset}
-              className="inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-[18px] py-[11px] text-[14.5px] font-semibold text-brown transition-colors hover:border-rust hover:bg-rust-tint hover:text-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust active:translate-y-px motion-reduce:transition-none max-[640px]:justify-center"
+              onClick={() => void handleRefresh()}
+              disabled={isLoading}
+              className="inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-[18px] py-[11px] text-[14.5px] font-semibold text-brown transition-colors hover:border-rust hover:bg-rust-tint hover:text-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust active:translate-y-px disabled:cursor-progress disabled:opacity-60 motion-reduce:transition-none max-[640px]:justify-center"
             >
               <RotateIcon className="size-[17px] flex-none" />
-              Reset data awal
+              {isLoading ? 'Memuat…' : 'Muat ulang'}
             </button>
             <button
               type="button"
@@ -280,15 +291,32 @@ export function AdminPage() {
         <p className="mb-6 flex items-start gap-2.5 rounded-lg border border-info-border bg-info-tint px-[15px] py-[13px] text-sm leading-relaxed text-navy">
           <InfoIcon className="mt-0.5 size-[18px] flex-none" />
           <span>
-            <strong>Tanpa server.</strong> Data disimpan di{' '}
-            <code className="rounded bg-navy/10 px-[5px] py-px font-mono text-[12.5px]">
-              localStorage
-            </code>{' '}
-            peramban Anda, jadi perubahan tetap ada setelah halaman dimuat ulang.
-            Gunakan <strong>Reset data awal</strong> untuk mengembalikan 15 menu
-            bawaan.
+            <strong>Terhubung ke server.</strong> Data menu dimuat dari Supabase
+            melalui{' '}
+            <code className="rounded bg-navy/10 px-[5px] py-px font-mono text-[12.5px] break-all">
+              {API_BASE}
+            </code>
+            . Setiap perubahan langsung tersimpan di server.
           </span>
         </p>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e4b4ae] bg-danger-tint px-[15px] py-[13px] text-sm leading-relaxed text-[#8a1c12]"
+          >
+            <p className="m-0">
+              <strong>Gagal memuat menu dari server.</strong> {error}
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              className="min-h-10 cursor-pointer rounded-full border border-[#c98f87] bg-white px-4 py-2 text-sm font-semibold text-[#8a1c12] transition-colors hover:bg-[#f7e3df]"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
 
         <ul className="mb-6 grid list-none grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3 p-0">
           <li className="rounded-[10px] border border-line bg-white px-[18px] py-4">
@@ -489,7 +517,18 @@ export function AdminPage() {
                 </tr>
               </thead>
               <tbody id="menu-body">
-                {pageItems.length === 0 ? (
+                {isLoading && menus.length === 0 ? (
+                  <tr className="hover:bg-transparent">
+                    <td colSpan={6} className="px-5 py-9 text-center">
+                      <div className="grid justify-items-center gap-2 text-center" aria-live="polite">
+                        <span className="size-8 animate-spin rounded-full border-2 border-line border-t-rust motion-reduce:animate-none" />
+                        <p className="mt-1 text-sm font-semibold text-brown">
+                          Memuat menu dari server…
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : pageItems.length === 0 ? (
                   <tr className="hover:bg-transparent">
                     <td colSpan={6} className="px-5 py-9 text-center">
                       <div className="grid justify-items-center gap-2 text-center">
@@ -609,11 +648,15 @@ export function AdminPage() {
                           </button>
                           <button
                             type="button"
-                            className={ICON_BTN_DANGER}
+                            className={
+                              ICON_BTN_DANGER +
+                              ' disabled:cursor-progress disabled:opacity-60'
+                            }
                             data-action="delete"
                             data-id={menu.id}
                             aria-label={'Hapus ' + menu.nama}
                             title="Hapus"
+                            disabled={deletingId === menu.id}
                             onClick={() => askDelete(menu)}
                           >
                             <TrashIcon />
@@ -652,6 +695,7 @@ export function AdminPage() {
         open={editor !== null}
         menu={editor?.menu ?? null}
         menus={menus}
+        busy={saving}
         onClose={() => setEditor(null)}
         onSave={handleSave}
       />

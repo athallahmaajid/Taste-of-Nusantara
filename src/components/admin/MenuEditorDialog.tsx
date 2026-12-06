@@ -17,6 +17,7 @@ interface MenuEditorDialogProps {
   open: boolean
   menu: Menu | null
   menus: Menu[]
+  busy?: boolean
   onClose: () => void
   onSave: (draft: MenuDraft, id: string | null) => void
 }
@@ -38,6 +39,7 @@ export function MenuEditorDialog({
   open,
   menu,
   menus,
+  busy = false,
   onClose,
   onSave,
 }: MenuEditorDialogProps) {
@@ -372,17 +374,20 @@ export function MenuEditorDialog({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-[18px] py-2.5 text-[14.5px] font-semibold text-brown transition-colors hover:border-rust hover:bg-rust-tint hover:text-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust motion-reduce:transition-none max-[560px]:flex-1"
+            disabled={busy}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-[18px] py-2.5 text-[14.5px] font-semibold text-brown transition-colors hover:border-rust hover:bg-rust-tint hover:text-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust disabled:cursor-progress disabled:opacity-60 motion-reduce:transition-none max-[560px]:flex-1"
           >
             Batal
           </button>
           <button
             type="submit"
             id="btn-simpan"
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-rust bg-rust px-[18px] py-2.5 text-[15px] font-semibold text-white transition-colors hover:border-rust-dark hover:bg-rust-dark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brown motion-reduce:transition-none max-[560px]:flex-1"
+            disabled={busy}
+            aria-busy={busy || undefined}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-rust bg-rust px-[18px] py-2.5 text-[15px] font-semibold text-white transition-colors hover:border-rust-dark hover:bg-rust-dark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brown disabled:cursor-progress disabled:opacity-70 motion-reduce:transition-none max-[560px]:flex-1"
           >
             <CheckIcon />
-            {menu ? 'Simpan perubahan' : 'Simpan menu'}
+            {busy ? 'Menyimpan…' : menu ? 'Simpan perubahan' : 'Simpan menu'}
           </button>
         </div>
       </form>

@@ -23,25 +23,55 @@ npm run preview    # pratinjau hasil build
 | Route          | Isi                                                                 |
 | -------------- | ------------------------------------------------------------------- |
 | `/`            | Beranda: hero, reservasi meja, galeri dengan lightbox               |
-| `/katalog`     | Katalog 15 menu, filter kategori, detail menu, tambah ke pesanan    |
+| `/katalog`     | Katalog menu dari server, filter kategori, detail, tambah ke pesanan |
 | `/pesanan`     | Ringkasan pesanan, ubah jumlah, checkout QRIS / Cash                |
 | `/auth`        | Masuk & daftar akun (validasi form, kekuatan kata sandi, sesi)      |
-| `/kelola-menu` | CRUD menu admin, pencarian, filter, urutan, pagination, reset data |
+| `/kelola-menu` | CRUD menu admin di server, pencarian, filter, urutan, pagination    |
+
+## Backend
+
+Menu dan reservasi terhubung ke backend di
+<https://resto-backend-navy.vercel.app> (Express + Supabase). Kode backend
+berada di repo terpisah (`resto-backend`).
+
+| Kebutuhan frontend | Endpoint backend                                  |
+| ------------------ | ------------------------------------------------- |
+| Daftar menu        | `GET /api/menu` (Bearer token)                    |
+| Tambah menu        | `POST /api/menu` (Bearer token)                   |
+| Ubah menu          | `PUT /api/menu/:id` (Bearer token)                |
+| Hapus menu         | `DELETE /api/menu/:id` (Bearer token)             |
+| Reservasi          | `POST /api/reservations` (publik, tanpa token)    |
+| Minta token        | `POST /api/auth/token` (clientId + clientSecret)  |
+
+Token access berlaku 15 menit. Frontend menyimpan pasangan token di
+`localStorage` (`resto_api_tokens_v1`), memperbaruinya lewat
+`POST /api/auth/refresh`, dan memakai header `X-Access-Token` dari respons
+backend saat middleware memperbarui token secara otomatis.
+
+Salin `.env.example` menjadi `.env.local` lalu isi nilainya:
+
+```bash
+cp .env.example .env.local
+# VITE_API_BASE=https://resto-backend-navy.vercel.app
+# VITE_API_CLIENT_ID=...        # sama dengan API_CLIENT_ID di backend
+# VITE_API_CLIENT_SECRET=...    # sama dengan API_CLIENT_SECRET di backend
+```
+
+> Kredensial client ikut ter-bundle ke browser, jadi ini hanya layak untuk
+> aplikasi internal/demo — jangan dipakai untuk kredensial produksi sungguhan.
+> Di server backend (Vercel), variabel `API_CLIENT_ID`, `API_CLIENT_SECRET`,
+> dan `JWT_SECRET` juga harus diatur agar `POST /api/auth/token` berhasil.
+
+Untuk pengembangan dengan backend lokal, arahkan `VITE_API_BASE` ke
+`http://localhost:3000`.
 
 ## Data & penyimpanan
 
-Aplikasi tetap berjalan tanpa server, sama seperti versi statis:
-
-- `resto_menus_v1` — data menu yang dikelola di halaman admin.
-- `resto_session` — sesi akun yang sedang masuk.
-- `cart` dan `cart_prices` — isi keranjang dan harga tersimpan.
-
-Form reservasi mengirim `POST` ke `http://localhost:3000/api/reservations`.
-Ubah alamat backend dengan variabel lingkungan:
-
-```bash
-VITE_API_BASE=https://api.contoh.com npm run dev
-```
+- Menu & reservasi: disimpan di server (Supabase melalui backend).
+- `resto_session` — sesi akun yang sedang masuk (halaman auth masih lokal,
+  backend belum menyediakan endpoint akun pengguna).
+- `cart` dan `cart_prices` — isi keranjang dan harga tersimpan di peramban.
+- `resto_api_tokens_v1` — pasangan token API untuk backend.
 
 ## Struktur
 
@@ -62,5 +92,6 @@ legacy/         arsip versi HTML/CSS/JS sebelum migrasi
 - Desain, token warna, dan perilaku interaksi dipertahankan.
 - Legacy static version disimpan di `legacy/` untuk referensi dan tidak
   dipakai oleh build React.
-- Katalog menampilkan seluruh 15 menu seed, termasuk satu menu berstatus
-  nonaktif, sama seperti versi sebelumnya.
+- Data menu seed (`src/data/menuSeed.ts`) hanya dipakai sebagai referensi
+  kategori dan cadangan historis; katalog sekarang menampilkan menu dari
+  server, termasuk menu berstatus nonaktif, sama seperti versi sebelumnya.

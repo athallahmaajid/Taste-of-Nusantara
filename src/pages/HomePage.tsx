@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom'
 import { Gallery } from '../components/Gallery'
 import { ReservationSection } from '../components/ReservationSection'
+import { useMenus } from '../context/MenuContext'
 import { resolveImage } from '../lib/format'
 
 export function HomePage() {
+  const { menus, status } = useMenus()
+  const categoryCount = new Set(menus.map((menu) => menu.kategori)).size
+  const menuLabel = status === 'ready' ? String(menus.length) : '…'
+  const categoryLabel = status === 'ready' ? String(categoryCount) : '…'
   return (
     <div className="mx-auto w-3/4 p-4">
       <section className="hero my-16">
@@ -51,11 +56,11 @@ export function HomePage() {
 
             <div className="stats">
               <div>
-                <strong>15</strong>
+                <strong>{menuLabel}</strong>
                 <span>menu pilihan</span>
               </div>
               <div>
-                <strong>3</strong>
+                <strong>{categoryLabel}</strong>
                 <span>kategori</span>
               </div>
               <div>

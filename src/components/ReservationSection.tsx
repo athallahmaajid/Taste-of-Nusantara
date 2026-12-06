@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react'
-
-// Alamat backend. Ganti lewat VITE_API_BASE saat deploy.
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:3000'
+import { createReservation, getErrorMessage } from '../lib/api'
 
 interface ReservationForm {
   nama: string
@@ -62,24 +60,13 @@ export function ReservationSection() {
     setStatus(null)
 
     try {
-      const response = await fetch(`${API_BASE}/api/reservations`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nama,
-          tanggal,
-          jam,
-          jumlah_orang: jumlahOrang,
-        }),
+      // POST /api/reservations bersifat publik di backend (tanpa Bearer token).
+      await createReservation({
+        nama,
+        tanggal,
+        jam,
+        jumlah_orang: jumlahOrang,
       })
-
-      const body = (await response.json().catch(() => ({}))) as {
-        message?: string
-      }
-
-      if (!response.ok) {
-        throw new Error(body.message || 'Reservasi ditolak server.')
-      }
 
       setForm(EMPTY_FORM)
       setStatus({
@@ -89,9 +76,7 @@ export function ReservationSection() {
     } catch (error) {
       setStatus({
         kind: 'err',
-        message:
-          'Reservasi gagal: ' +
-          (error instanceof Error ? error.message : 'Terjadi kesalahan.'),
+        message: 'Reservasi gagal: ' + getErrorMessage(error),
       })
     } finally {
       setSubmitting(false)
@@ -126,7 +111,7 @@ export function ReservationSection() {
             <div>
               <h3 className="mb-1 font-bold">Konfirmasi</h3>
               <p className="text-sm text-gray-300">
-                Reservasi divalidasi di halaman ini sebelum dikirim
+                Reservasi divalidasi di halaman ini, lalu tersimpan di server
               </p>
             </div>
           </div>
