@@ -1,3 +1,6 @@
+// Alamat backend. Ganti saat deploy (mis. https://api.domain-anda.com).
+const API_BASE = 'http://localhost:3000';
+
 // Menampilkan jumlah pesanan di tombol "Pesanan Anda".
 // Datanya dibaca dari localStorage dengan key "cart".
 // Format: { "Rendang Daging": 2, "Es Cendol Durian": 1 }
@@ -50,11 +53,38 @@ if (formReservasi) {
       return;
     }
 
-    // Jika validasi berhasil
-    alert(`Validasi Berhasil!\n\nTerima kasih, ${nama}. Reservasi untuk ${jumlahOrang} orang pada tanggal ${tanggal} jam ${jam} siap dikirim.`);
+    // Jika validasi berhasil, kirim ke backend
+    const tombol = formReservasi.querySelector('button[type="submit"]');
+    tombol.disabled = true;
 
-    // Uncomment baris di bawah ini jika backend sudah siap untuk memproses data
-    // formReservasi.submit();
+    fetch(API_BASE + '/api/reservations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nama: nama,
+        tanggal: tanggal,
+        jam: jam,
+        jumlah_orang: Number(jumlahOrang)
+      })
+    })
+      .then(function (res) {
+        return res.json().then(function (body) {
+          return { ok: res.ok, body: body };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          throw new Error(result.body.message || 'Reservasi ditolak server.');
+        }
+        formReservasi.reset();
+        alert(`Reservasi berhasil!\n\nTerima kasih, ${nama}. Reservasi untuk ${jumlahOrang} orang pada tanggal ${tanggal} jam ${jam} sudah kami terima.`);
+      })
+      .catch(function (error) {
+        alert('Reservasi gagal: ' + error.message);
+      })
+      .finally(function () {
+        tombol.disabled = false;
+      });
   });
 }
 
