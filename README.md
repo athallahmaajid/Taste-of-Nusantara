@@ -34,7 +34,7 @@ npm run preview    # pratinjau hasil build
 
 Menu dan reservasi terhubung ke backend di
 <https://resto-backend-navy.vercel.app> (Express + Supabase). Kode backend
-berada di repo terpisah (`resto-backend`).
+berada di repo terpisah [backend](https://github.com/athallahmaajid/resto-backend).
 
 | Kebutuhan frontend | Endpoint backend                                  |
 | ------------------ | ------------------------------------------------- |
