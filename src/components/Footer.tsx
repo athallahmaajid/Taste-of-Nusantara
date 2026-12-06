@@ -23,7 +23,7 @@ export function Footer() {
             <br />
             Buka 10.00 – 21.00
             <br />
-            0812-3456-7890
+            0851-7504-5332
           </p>
         </div>
       </div>

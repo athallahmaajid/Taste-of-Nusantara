@@ -272,8 +272,8 @@ export function AuthPage() {
       content: (
         <>
           Kami reset kata sandi lewat verifikasi manual. Hubungi kami di{' '}
-          <strong>0812-3456-7890</strong> atau{' '}
-          <strong>halo@tastenusantara.id</strong> dengan menyertakan email akun
+          <strong>0851-7504-5332</strong> atau{' '}
+          <strong>athallahmuhammad@students.usu.ac.id</strong> dengan menyertakan email akun
           Anda (respons 1x24 jam).
         </>
       ),
