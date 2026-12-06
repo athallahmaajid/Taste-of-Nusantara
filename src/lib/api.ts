@@ -53,6 +53,15 @@ export interface ApiPelanggan {
   created_at?: string
 }
 
+export interface ApiReservasi {
+  id: string
+  nama: string
+  tanggal: string
+  jam: string
+  jumlah_orang: number
+  created_at?: string
+}
+
 export interface ReservationPayload {
   nama: string
   tanggal: string
@@ -459,4 +468,11 @@ export async function createReservation(
     }
     throw error
   }
+}
+
+/** Daftar reservasi untuk admin — endpoint ini butuh Bearer token. */
+export async function fetchReservations(): Promise<ApiReservasi[]> {
+  const response =
+    await authorizedRequest<ApiEnvelope<ApiReservasi[]>>('/api/reservations')
+  return Array.isArray(response.data) ? response.data : []
 }

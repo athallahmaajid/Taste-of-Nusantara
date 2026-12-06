@@ -8,6 +8,7 @@ import { CartPage } from './pages/CartPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { KelolaPelangganPage } from './pages/KelolaPelangganPage'
+import { KelolaReservasiPage } from './pages/KelolaReservasiPage'
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation()
@@ -43,6 +44,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="kelola-menu" element={<AdminPage />} />
           <Route path="kelola-pelanggan" element={<KelolaPelangganPage />} />
+          <Route path="kelola-reservasi" element={<KelolaReservasiPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

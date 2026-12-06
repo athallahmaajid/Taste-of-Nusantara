@@ -32,3 +32,18 @@ export interface Pelanggan {
 export type PelangganSort = 'terbaru' | 'terlama' | 'nama'
 
 export type MemberFilter = 'semua' | TipeMember
+
+export interface Reservasi {
+  id: string
+  nama: string
+  tanggal: string
+  jam: string
+  jumlah_orang: number
+  created_at: string
+}
+
+export type ReservasiSort = 'terdekat' | 'terbaru' | 'nama' | 'terbanyak'
+
+export type ReservasiStatus = 'hari-ini' | 'mendatang' | 'selesai'
+
+export type ReservasiStatusFilter = 'semua' | ReservasiStatus

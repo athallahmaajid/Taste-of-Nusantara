@@ -313,6 +313,12 @@ export function KelolaPelangganPage() {
             Kelola Menu
           </Link>
           <Link
+            to="/kelola-reservasi"
+            className="inline-flex min-h-11 items-center gap-1.5 px-1.5 text-sm text-muted no-underline transition-colors hover:text-rust focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rust motion-reduce:transition-none"
+          >
+            Kelola Reservasi
+          </Link>
+          <Link
             to="/katalog"
             className="inline-flex min-h-11 items-center gap-1.5 px-1.5 text-sm text-muted no-underline transition-colors hover:text-rust focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rust motion-reduce:transition-none"
           >

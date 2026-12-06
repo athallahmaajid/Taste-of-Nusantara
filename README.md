@@ -28,6 +28,7 @@ npm run preview    # pratinjau hasil build
 | `/auth`        | Masuk & daftar akun (validasi form, kekuatan kata sandi, sesi)      |
 | `/kelola-menu` | CRUD menu admin di server — **hanya bila sudah login**, pencarian, filter, urutan, pagination |
 | `/kelola-pelanggan` | CRUD pelanggan admin di server — **hanya bila sudah login**, pencarian, filter member, pagination |
+| `/kelola-reservasi` | Daftar reservasi khusus admin — **hanya bila sudah login**, pencarian, filter status/tanggal, detail |
 
 ## Backend
 
@@ -42,6 +43,7 @@ berada di repo terpisah (`resto-backend`).
 | Ubah menu          | `PUT /menu/:id` (Bearer token)                |
 | Hapus menu         | `DELETE /menu/:id` (Bearer token)             |
 | Reservasi          | `POST /api/reservations` (publik, tanpa token)    |
+| Daftar reservasi   | `GET /api/reservations` (Bearer token, admin)     |
 | Daftar pelanggan   | `GET /api/pelanggan` (Bearer token)               |
 | Tambah pelanggan   | `POST /api/pelanggan` (Bearer token)              |
 | Ubah pelanggan     | `PUT /api/pelanggan/:id` (Bearer token)           |
