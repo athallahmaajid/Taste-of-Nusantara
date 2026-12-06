@@ -351,12 +351,12 @@ async function publicRequest<T>(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchMenus(): Promise<ApiMenu[]> {
-  const response = await authorizedRequest<ApiEnvelope<ApiMenu[]>>('/api/menu')
+  const response = await authorizedRequest<ApiEnvelope<ApiMenu[]>>('/menu')
   return Array.isArray(response.data) ? response.data : []
 }
 
 export async function createMenu(payload: MenuPayload): Promise<ApiMenu> {
-  const response = await authorizedRequest<ApiEnvelope<ApiMenu>>('/api/menu', {
+  const response = await authorizedRequest<ApiEnvelope<ApiMenu>>('/menu', {
     method: 'POST',
     body: JSON.stringify(payload),
   })
@@ -368,7 +368,7 @@ export async function updateMenu(
   payload: MenuPayload,
 ): Promise<ApiMenu> {
   const response = await authorizedRequest<ApiEnvelope<ApiMenu>>(
-    `/api/menu/${encodeURIComponent(id)}`,
+    `/menu/${encodeURIComponent(id)}`,
     { method: 'PUT', body: JSON.stringify(payload) },
   )
   return response.data
@@ -376,7 +376,7 @@ export async function updateMenu(
 
 export async function deleteMenu(id: string): Promise<ApiMenu> {
   const response = await authorizedRequest<ApiEnvelope<ApiMenu>>(
-    `/api/menu/${encodeURIComponent(id)}`,
+    `/menu/${encodeURIComponent(id)}`,
     { method: 'DELETE' },
   )
   return response.data

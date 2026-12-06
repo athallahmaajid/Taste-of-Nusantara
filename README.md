@@ -36,10 +36,10 @@ berada di repo terpisah (`resto-backend`).
 
 | Kebutuhan frontend | Endpoint backend                                  |
 | ------------------ | ------------------------------------------------- |
-| Daftar menu        | `GET /api/menu` (Bearer token)                    |
-| Tambah menu        | `POST /api/menu` (Bearer token)                   |
-| Ubah menu          | `PUT /api/menu/:id` (Bearer token)                |
-| Hapus menu         | `DELETE /api/menu/:id` (Bearer token)             |
+| Daftar menu        | `GET /menu` (Bearer token)                    |
+| Tambah menu        | `POST /menu` (Bearer token)                   |
+| Ubah menu          | `PUT /menu/:id` (Bearer token)                |
+| Hapus menu         | `DELETE /menu/:id` (Bearer token)             |
 | Reservasi          | `POST /api/reservations` (publik, tanpa token)    |
 | Minta token        | `POST /api/auth/token` (clientId + clientSecret)  |
 
