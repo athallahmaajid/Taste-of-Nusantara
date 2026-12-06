@@ -6,14 +6,14 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ChevronLeftIcon,
   EyeIcon,
   EyeOffIcon,
 } from '../components/Icons'
+import { useAuth } from '../context/AuthContext'
 import { resolveImage } from '../lib/format'
-import { STORAGE_KEYS } from '../lib/storage'
 
 type Mode = 'masuk' | 'daftar'
 type Status = { kind: 'ok' | 'err' | 'info'; content: ReactNode } | null
@@ -61,6 +61,8 @@ function strengthOf(value: string): number {
 const STRENGTH_LABELS = ['-', 'lemah', 'cukup', 'baik', 'kuat']
 
 export function AuthPage() {
+  const { session, login: signIn, logout } = useAuth()
+  const location = useLocation()
   const [mode, setMode] = useState<Mode>('masuk')
   const [login, setLogin] = useState(EMPTY_LOGIN)
   const [register, setRegister] = useState(EMPTY_REGISTER)
@@ -79,6 +81,20 @@ export function AuthPage() {
   }, [])
 
   const strength = strengthOf(register.password)
+
+  // Tujuan setelah berhasil masuk/daftar: alamat asal dari penjaga rute
+  // (state `from`), atau ?next=... Bila tidak ada, kembali ke katalog.
+  const stateFrom = (location.state as { from?: unknown } | null)?.from
+  const nextParam = new URLSearchParams(location.search).get('next')
+  const internalPath = (value: unknown): string | null =>
+    typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')
+      ? value
+      : null
+  const postAuthPath =
+    internalPath(stateFrom) ?? internalPath(nextParam) ?? '/katalog'
+  const continueLabel = postAuthPath.startsWith('/kelola-')
+    ? 'Lanjut ke Halaman Admin'
+    : 'Lanjut ke Menu'
 
   function activateTab(next: Mode) {
     setMode(next)
@@ -163,17 +179,6 @@ export function AuthPage() {
     }
   }
 
-  function saveSession(email: string, nama: string) {
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEYS.session,
-        JSON.stringify({ email, nama, at: Date.now() }),
-      )
-    } catch {
-      /* localStorage tidak tersedia: abaikan */
-    }
-  }
-
   function handleLoginSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -198,14 +203,14 @@ export function AuthPage() {
     setBusy(true)
     timerRef.current = window.setTimeout(() => {
       setBusy(false)
-      saveSession(login.email.trim(), '')
+      signIn(login.email.trim(), '')
       const sapaan = login.email.trim()
       setStatus({
         kind: 'ok',
         content: (
           <>
             Berhasil masuk sebagai <strong>{sapaan}</strong>.{' '}
-            <Link to="/katalog">Lanjut ke Menu &rarr;</Link>
+            <Link to={postAuthPath}>{continueLabel} &rarr;</Link>
           </>
         ),
       })
@@ -245,14 +250,14 @@ export function AuthPage() {
     timerRef.current = window.setTimeout(() => {
       setBusy(false)
       const nama = register.nama.trim()
-      saveSession(register.email.trim(), nama)
+      signIn(register.email.trim(), nama)
       const sapaan = nama ? nama.split(' ')[0] : register.email.trim()
       setStatus({
         kind: 'ok',
         content: (
           <>
             Akun untuk <strong>{sapaan}</strong> berhasil dibuat.{' '}
-            <Link to="/katalog">Lanjut ke Menu &rarr;</Link>
+            <Link to={postAuthPath}>{continueLabel} &rarr;</Link>
           </>
         ),
       })
@@ -309,6 +314,28 @@ export function AuthPage() {
           <div className="auth-card">
             <h1 className="auth-title">{COPY[mode].title}</h1>
             <p className="auth-sub">{COPY[mode].sub}</p>
+
+            {session && (
+              <div
+                className="auth-status is-shown is-info"
+                role="status"
+                aria-live="polite"
+              >
+                Anda sudah masuk sebagai{' '}
+                <strong>{session.nama || session.email}</strong>.{' '}
+                <Link to={postAuthPath}>{continueLabel} &rarr;</Link>{' '}
+                <button
+                  type="button"
+                  className="auth-link auth-link--btn"
+                  onClick={() => {
+                    logout()
+                    setStatus(null)
+                  }}
+                >
+                  Keluar
+                </button>
+              </div>
+            )}
 
             <div className="auth-tabs" role="tablist" aria-label="Pilih masuk atau daftar">
               <button

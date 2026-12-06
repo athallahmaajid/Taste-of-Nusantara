@@ -37,6 +37,22 @@ export interface MenuPayload {
   status: 'on' | 'off'
 }
 
+export interface PelangganPayload {
+  nama: string
+  email: string
+  no_hp: string
+  tipe_member: string
+}
+
+export interface ApiPelanggan {
+  id: string
+  nama: string
+  email: string
+  no_hp: string
+  tipe_member: string
+  created_at?: string
+}
+
 export interface ReservationPayload {
   nama: string
   tanggal: string
@@ -377,6 +393,45 @@ export async function updateMenu(
 export async function deleteMenu(id: string): Promise<ApiMenu> {
   const response = await authorizedRequest<ApiEnvelope<ApiMenu>>(
     `/menu/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+  )
+  return response.data
+}
+
+/* -------------------------------------------------------------------------- */
+/* Pelanggan                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function fetchPelanggan(): Promise<ApiPelanggan[]> {
+  const response =
+    await authorizedRequest<ApiEnvelope<ApiPelanggan[]>>('/api/pelanggan')
+  return Array.isArray(response.data) ? response.data : []
+}
+
+export async function createPelanggan(
+  payload: PelangganPayload,
+): Promise<ApiPelanggan> {
+  const response = await authorizedRequest<ApiEnvelope<ApiPelanggan>>(
+    '/api/pelanggan',
+    { method: 'POST', body: JSON.stringify(payload) },
+  )
+  return response.data
+}
+
+export async function updatePelanggan(
+  id: string,
+  payload: PelangganPayload,
+): Promise<ApiPelanggan> {
+  const response = await authorizedRequest<ApiEnvelope<ApiPelanggan>>(
+    `/api/pelanggan/${encodeURIComponent(id)}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+  )
+  return response.data
+}
+
+export async function deletePelanggan(id: string): Promise<ApiPelanggan> {
+  const response = await authorizedRequest<ApiEnvelope<ApiPelanggan>>(
+    `/api/pelanggan/${encodeURIComponent(id)}`,
     { method: 'DELETE' },
   )
   return response.data

@@ -26,7 +26,8 @@ npm run preview    # pratinjau hasil build
 | `/katalog`     | Katalog menu dari server, filter kategori, detail, tambah ke pesanan |
 | `/pesanan`     | Ringkasan pesanan, ubah jumlah, checkout QRIS / Cash                |
 | `/auth`        | Masuk & daftar akun (validasi form, kekuatan kata sandi, sesi)      |
-| `/kelola-menu` | CRUD menu admin di server, pencarian, filter, urutan, pagination    |
+| `/kelola-menu` | CRUD menu admin di server — **hanya bila sudah login**, pencarian, filter, urutan, pagination |
+| `/kelola-pelanggan` | CRUD pelanggan admin di server — **hanya bila sudah login**, pencarian, filter member, pagination |
 
 ## Backend
 
@@ -41,6 +42,10 @@ berada di repo terpisah (`resto-backend`).
 | Ubah menu          | `PUT /menu/:id` (Bearer token)                |
 | Hapus menu         | `DELETE /menu/:id` (Bearer token)             |
 | Reservasi          | `POST /api/reservations` (publik, tanpa token)    |
+| Daftar pelanggan   | `GET /api/pelanggan` (Bearer token)               |
+| Tambah pelanggan   | `POST /api/pelanggan` (Bearer token)              |
+| Ubah pelanggan     | `PUT /api/pelanggan/:id` (Bearer token)           |
+| Hapus pelanggan    | `DELETE /api/pelanggan/:id` (Bearer token)        |
 | Minta token        | `POST /api/auth/token` (clientId + clientSecret)  |
 
 Token access berlaku 15 menit. Frontend menyimpan pasangan token di
@@ -68,8 +73,10 @@ Untuk pengembangan dengan backend lokal, arahkan `VITE_API_BASE` ke
 ## Data & penyimpanan
 
 - Menu & reservasi: disimpan di server (Supabase melalui backend).
-- `resto_session` — sesi akun yang sedang masuk (halaman auth masih lokal,
-  backend belum menyediakan endpoint akun pengguna).
+- `resto_session` — sesi akun yang sedang masuk. Halaman `/kelola-menu`
+  dilindungi penjaga rute: belum login diarahkan ke `/auth` dan kembali ke
+  halaman admin setelah berhasil masuk. Backend belum menyediakan endpoint
+  akun pengguna, jadi sesi masih disimpan di peramban.
 - `cart` dan `cart_prices` — isi keranjang dan harga tersimpan di peramban.
 - `resto_api_tokens_v1` — pasangan token API untuk backend.
 

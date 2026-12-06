@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
+import { RequireAuth } from './components/RequireAuth'
 import { AdminPage } from './pages/AdminPage'
 import { AuthPage } from './pages/AuthPage'
 import { CartPage } from './pages/CartPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
+import { KelolaPelangganPage } from './pages/KelolaPelangganPage'
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation()
@@ -38,7 +40,10 @@ export default function App() {
           <Route path="pesanan" element={<CartPage />} />
         </Route>
         <Route path="auth" element={<AuthPage />} />
-        <Route path="kelola-menu" element={<AdminPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="kelola-menu" element={<AdminPage />} />
+          <Route path="kelola-pelanggan" element={<KelolaPelangganPage />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

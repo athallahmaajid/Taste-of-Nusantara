@@ -15,3 +15,20 @@ export interface Menu {
 export type SortMode = 'nama' | 'harga-asc' | 'harga-desc' | 'kategori'
 
 export type CategoryFilter = 'semua' | MenuCategory
+
+export type TipeMember = 'Reguler' | 'Gold'
+
+export const TIPE_MEMBERS: TipeMember[] = ['Reguler', 'Gold']
+
+export interface Pelanggan {
+  id: string
+  nama: string
+  email: string
+  no_hp: string
+  tipe_member: TipeMember
+  created_at: string
+}
+
+export type PelangganSort = 'terbaru' | 'terlama' | 'nama'
+
+export type MemberFilter = 'semua' | TipeMember

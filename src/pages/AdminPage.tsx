@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ConfirmDialog } from '../components/admin/ConfirmDialog'
 import {
   MenuEditorDialog,
@@ -17,6 +17,7 @@ import {
   SearchIcon,
   TrashIcon,
 } from '../components/Icons'
+import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useMenus } from '../context/MenuContext'
 import { MENU_CATEGORIES } from '../data/menuSeed'
@@ -125,6 +126,8 @@ export function AdminPage() {
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const { showToast } = useToast()
+  const { session, logout } = useAuth()
+  const navigate = useNavigate()
 
   const visible = useMemo(
     () => computeVisible(menus, query, kategori, sort),
@@ -241,13 +244,39 @@ export function AdminPage() {
         >
           Taste of Nusantara
         </Link>
-        <Link
-          to="/katalog"
-          className="inline-flex min-h-11 items-center gap-1.5 px-1.5 text-sm text-muted no-underline transition-colors hover:text-rust focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rust motion-reduce:transition-none"
-        >
-          <ChevronLeftIcon className="size-4 flex-none" />
-          Lihat Our Menu
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {session && (
+            <span className="hidden text-sm text-muted sm:inline">
+              {session.nama || session.email}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              logout()
+              navigate('/auth', {
+                replace: true,
+                state: { from: '/kelola-menu' },
+              })
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brown transition-colors hover:border-rust hover:bg-rust-tint hover:text-rust focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust motion-reduce:transition-none"
+          >
+            Keluar
+          </button>
+          <Link
+            to="/kelola-pelanggan"
+            className="inline-flex min-h-11 items-center gap-1.5 px-1.5 text-sm text-muted no-underline transition-colors hover:text-rust focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rust motion-reduce:transition-none"
+          >
+            Kelola Pelanggan
+          </Link>
+          <Link
+            to="/katalog"
+            className="inline-flex min-h-11 items-center gap-1.5 px-1.5 text-sm text-muted no-underline transition-colors hover:text-rust focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rust motion-reduce:transition-none"
+          >
+            <ChevronLeftIcon className="size-4 flex-none" />
+            Lihat Our Menu
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-14 pt-2.5 sm:px-6 lg:px-10">
